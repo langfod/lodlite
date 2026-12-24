@@ -3,10 +3,20 @@
   "name": "lodlite",
   "version-string": "0.1.0",
   "dependencies": [
+    "commonlibsse-ng",
+    "nifly",
     "zlib",
     "lz4",
-    "nifly",
+    "directxtk",
     "directxtex",
-    "nlohmann-json"
+    "meshoptimizer",
+    "nlohmann-json",
+    "fmt",
+    "simpleini",
+    {
+      "name": "spdlog",
+      "default-features": false,
+      "features": ["wchar"]
+    }
   ]
 }

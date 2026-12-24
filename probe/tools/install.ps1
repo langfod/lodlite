@@ -15,7 +15,7 @@ function Copy-Checked($src, $dstDir) {
     Write-Output "copied $name (hash ok)"
 }
 
-& cmd /c "`"$root\build.cmd`" Release" | Select-String -Pattern ' error |FAILED:' | ForEach-Object { $_.Line }
+& "$root\build.ps1" -Config Release | Select-String -Pattern ' error |FAILED:' | ForEach-Object { $_.Line }
 if ($LASTEXITCODE -ne 0) { Write-Output 'BUILD FAILED'; exit 1 }
 $out = Join-Path $root 'build\Release'
 
