@@ -11,6 +11,8 @@ find_package(lz4 CONFIG REQUIRED)
 find_package(nifly CONFIG REQUIRED)
 find_package(directxtex CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(meshoptimizer CONFIG REQUIRED)
+
 
 # Core: no game or CommonLib dependency, so the CLI and the SKSE plugin share it.
 add_library(lodlite_core STATIC
@@ -48,20 +50,13 @@ target_compile_definitions(lodlite_render PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_options(lodlite_render PRIVATE /W4 /permissive- /utf-8)
 target_link_libraries(lodlite_render PUBLIC lodlite_nif PRIVATE Microsoft::DirectXTex d3d11 dxgi d3dcompiler ole32)
 
-# Vendored: meshoptimizer 1.3 (simplifier, remesher) and xatlas (UV unwrap), both MIT.
-file(GLOB MESHOPT_SOURCES CONFIGURE_DEPENDS third_party/meshoptimizer/*.cpp)
-add_library(meshoptimizer STATIC ${MESHOPT_SOURCES})
-target_include_directories(meshoptimizer PUBLIC third_party/meshoptimizer)
-add_library(xatlas STATIC third_party/xatlas/xatlas.cpp)
-target_include_directories(xatlas PUBLIC third_party/xatlas)
-
 # LOD builders: world model + NIF data -> engine LOD files.
 add_library(lodlite_lod STATIC src/lod/AutoLod.cpp src/lod/MeshSimplify.cpp src/lod/ObjectChunk.cpp src/lod/LodModels.cpp src/lod/ModelShapes.cpp src/lod/TreeBillboards.cpp src/lod/TreeCloud.cpp
 	src/lod/TreeImpostors.cpp src/lod/Impostors.cpp src/lod/ImpostorLod.cpp src/lod/TreeAtlas.cpp src/lod/WorldLod.cpp src/lod/PluginKey.cpp src/lod/LodAudit.cpp src/lod/OracleDiff.cpp src/lod/LodCompare.cpp src/lod/LodMaterials.cpp src/lod/StandIns.cpp src/lod/MidRing.cpp src/lod/DynamicLod.cpp src/lod/BosSwaps.cpp src/lod/LodCover.cpp src/lod/TexGenRules.cpp src/lod/TexGenDerive.cpp
 	src/lod/TexGenDerivedRules.cpp src/lod/TexGenTextures.cpp src/lod/ObjectAtlas.cpp src/lod/WorldSelection.cpp src/lod/LodSettings.cpp src/lod/OcclusionTree.cpp src/lod/OcclusionCompute.cpp src/lod/OcclusionFile.cpp src/lod/PbrPatcher.cpp
 	src/lod/LodOutput.cpp src/lod/OutputStats.cpp src/lod/TerrainTile.cpp src/lod/TerrainMaterial.cpp src/lod/TerrainBake.cpp src/lod/TerrainLod.cpp)
 target_include_directories(lodlite_lod PUBLIC src/lod)
-target_link_libraries(lodlite_lod PUBLIC lodlite_core lodlite_nif lodlite_render PRIVATE nlohmann_json::nlohmann_json meshoptimizer xatlas)
+target_link_libraries(lodlite_lod PUBLIC lodlite_core lodlite_nif lodlite_render PRIVATE nlohmann_json::nlohmann_json meshoptimizer::meshoptimizer)
 
 # Offline harness: runs the core against an MO2 instance, outside the game.
 add_executable(lodlite_cli

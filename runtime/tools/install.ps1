@@ -15,7 +15,7 @@ function Copy-Checked($src, $dstDir) {
 }
 
 if (-not $NoBuild) {
-    & cmd /c "`"$root\build.cmd`" Release" | Select-String -Pattern ' error |warning C|FAILED:' | ForEach-Object { $_.Line }
+    & "$root\build.ps1" -Config Release | Select-String -Pattern ' error |warning C|FAILED:' | ForEach-Object { $_.Line }
     if ($LASTEXITCODE -ne 0) { Write-Output 'BUILD FAILED'; exit 1 }
 }
 $out = Join-Path $root 'build\Release'
