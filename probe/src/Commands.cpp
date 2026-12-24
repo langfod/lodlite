@@ -141,7 +141,7 @@ namespace Probe
 				j["console"] = DescribeRef(selected.get(), true);
 			}
 			if (const auto* pick = RE::CrosshairPickData::GetSingleton()) {
-				if (auto target = pick->target.get()) {
+				if (auto target = pick->GetActiveTarget().get()) {
 					j["crosshair"] = DescribeRef(target.get(), true);
 				}
 			}

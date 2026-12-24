@@ -61,16 +61,12 @@ namespace
 	}
 }
 
-SKSEPluginInfo(
-	.Version = REL::Version{ LODLITE_VERSION_MAJOR, LODLITE_VERSION_MINOR, LODLITE_VERSION_PATCH, 0 },
-	.Name = "lodlite"sv,
-	.Author = "Mentally0Unstable"sv)
-
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	SKSE::AllocTrampoline(512);
-	logger::info("lodlite {} loaded (Skyrim {})", LODLITE_VERSION, REL::Module::get().version().string());
+	auto pluginData = SKSE::PluginVersionData::GetSingleton();
+	logger::info("{} {} loaded (Skyrim {})", pluginData->pluginName, pluginData->pluginVersion, REL::Module::get().version().string());
 	const bool midRingEnabled = readIniBool("MidRing", "bEnabled", true);
 	const bool occlusionEnabled = readIniBool("Occlusion", "bEnabled", true);
 	static bool s_standInsEnabled = true;
