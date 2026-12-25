@@ -29,14 +29,16 @@ if (-not $NoBuild) {
 
 $dll = Join-Path $root 'runtime\build\Release\lodlite.dll'
 $ini = Join-Path $root 'runtime\lodlite.ini'
+$rules = Join-Path $root 'runtime\lodlite_rules.ini'
 $cli = Join-Path $root 'build\Release\lodlite_cli.exe'
 $py  = Join-Path $root 'mo2\lodlite\__init__.py'
+$vortexSrc = Join-Path $root 'extensions\vortex_lodlite'
 $readme = Join-Path $root 'README.md'
 $license = Join-Path $root 'LICENSE'
 $licMeshopt = Join-Path $root 'third_party\meshoptimizer\LICENSE.md'
 $licXatlas  = Join-Path $root 'third_party\xatlas\LICENSE'
 
-foreach ($f in @($dll, $ini, $cli, $py, $readme, $license, $licMeshopt, $licXatlas)) {
+foreach ($f in @($dll, $ini, $rules, $cli, $py, $readme, $license, (Join-Path $vortexSrc 'index.js'), (Join-Path $vortexSrc 'info.json'), $licMeshopt, $licXatlas)) {
     if (-not (Test-Path $f)) { Write-Error "Missing release artifact: $f" }
 }
 
@@ -45,8 +47,10 @@ $skseStage = Join-Path $releaseDir "EasyLod-lodlite-SKSE-$label"
 $mo2Stage  = Join-Path $releaseDir "EasyLod-lodlite-MO2-Plugin-$label"
 $skseZip   = Join-Path $releaseDir "EasyLod-lodlite-SKSE-$label.zip"
 $mo2Zip    = Join-Path $releaseDir "EasyLod-lodlite-MO2-Plugin-$label.zip"
+$vortexStage = Join-Path $releaseDir "EasyLod-lodlite-Vortex-Extension-$label"
+$vortexZip   = Join-Path $releaseDir "EasyLod-lodlite-Vortex-Extension-$label.zip"
 
-foreach ($p in @($skseStage, $mo2Stage, $skseZip, $mo2Zip)) {
+foreach ($p in @($skseStage, $mo2Stage, $vortexStage, $skseZip, $mo2Zip, $vortexZip)) {
     if (Test-Path $p) { Remove-Item $p -Recurse -Force }
 }
 
@@ -55,6 +59,7 @@ $skseDst = Join-Path $skseStage 'SKSE\Plugins'
 New-Item -ItemType Directory -Force $skseDst | Out-Null
 Copy-Item $dll $skseDst
 Copy-Item $ini $skseDst
+Copy-Item $rules $skseDst
 Copy-Item $readme $skseStage
 Copy-Item $license $skseStage
 
@@ -65,12 +70,20 @@ Copy-Item $cli $mo2Dst
 Copy-Item $py  $mo2Dst
 Copy-Item $readme $mo2Stage
 Copy-Item $license $mo2Stage
+
+# 3) Vortex extension archive (install from Vortex's Extensions page: info.json and index.js at archive root)
+New-Item -ItemType Directory -Force (Join-Path $vortexStage 'lib') | Out-Null
+Copy-Item (Join-Path $vortexSrc 'index.js'), (Join-Path $vortexSrc 'info.json') $vortexStage
+Copy-Item (Join-Path $vortexSrc 'lib\*.js') (Join-Path $vortexStage 'lib')
+Copy-Item $cli $vortexStage
+Copy-Item $readme $vortexStage
+Copy-Item $license $vortexStage
 Copy-Item $licMeshopt (Join-Path $mo2Stage 'LICENSE-meshoptimizer.txt')
 Copy-Item $licXatlas  (Join-Path $mo2Stage 'LICENSE-xatlas.txt')
 
 # Safety check: make sure no personal drive paths leaked into staged text files or binaries
-foreach ($stage in @($skseStage, $mo2Stage)) {
-    $leaks = Select-String -Path (Get-ChildItem $stage -Recurse -Include '*.py','*.ini','*.md','*.txt') `
+foreach ($stage in @($skseStage, $mo2Stage, $vortexStage)) {
+    $leaks = Select-String -Path (Get-ChildItem $stage -Recurse -Include '*.py','*.ini','*.md','*.txt','*.js','*.json') `
         -Pattern 'C:\\Users\\|[D-Z]:\\[^"''\s]*\\(mods|lodlite|CLAUDE)\\' -CaseSensitive:$false
     if ($leaks) {
         $leaks | ForEach-Object { Write-Warning "LEAK CHECK: $($_.Path):$($_.LineNumber): $($_.Line)" }
@@ -108,9 +121,10 @@ function New-PosixZip([string]$SourceDir, [string]$ZipPath) {
 
 New-PosixZip $skseStage $skseZip
 New-PosixZip $mo2Stage  $mo2Zip
-Remove-Item $skseStage, $mo2Stage -Recurse -Force
+New-PosixZip $vortexStage $vortexZip
+Remove-Item $skseStage, $mo2Stage, $vortexStage -Recurse -Force
 
-foreach ($zip in @($skseZip, $mo2Zip)) {
+foreach ($zip in @($skseZip, $mo2Zip, $vortexZip)) {
     $sizeMB = [math]::Round((Get-Item $zip).Length / 1MB, 2)
     $sha = (Get-FileHash $zip -Algorithm SHA256).Hash
     Write-Output "PACKAGED: $zip ($sizeMB MB)"

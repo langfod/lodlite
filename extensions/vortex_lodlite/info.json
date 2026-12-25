@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/@nexusmods/vortex-api/schemas/info.schema.json",
+  "name": "lodlite",
+  "id": "lodlite",
+  "author": "Mentally0Unstable",
+  "version": "0.1.0",
+  "description": "Builds lodlite's distant LOD (object, tree and terrain) from your load order after each deployment, for Skyrim Special Edition"
+}

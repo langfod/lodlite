@@ -77,6 +77,7 @@ There are two archives to install:
 2. **MO2 Plugin (`EasyLod-lodlite-MO2-Plugin-<version>.zip`)**
    - **Manual Download:** extract the `lodlite` folder (`__init__.py` and `lodlite_cli.exe`) into `<Your MO2 Instance>\plugins\lodlite\`.
    - Restart Mod Organizer 2 so it loads the plugin.
+   - **Vortex instead of MO2:** install `EasyLod-lodlite-Vortex-Extension-<version>.zip` from Vortex's Extensions page and restart Vortex (see `extensions\vortex_lodlite\README.md`).
 3. **Disable old generated LOD outputs** (so they do not conflict with `lodlite - Output`):
    - Disable `DynDOLOD Output` (and `DynDOLOD.esm` / `DynDOLOD.esp` / `Occlusion.esp` if starting a new save or after cleaning).
    - Disable `DynDOLOD DLL NG`.
@@ -91,16 +92,11 @@ There are two archives to install:
 
 ## Configuration & Logs
 
-- **Runtime (`Data\SKSE\Plugins\lodlite.ini`):**
-  - `[MidRing]`: `bEnabled` (follows `SkyrimPrefs.ini` `[General] uLargeRefLODGridSize`; setting `0` falls back to vanilla large references).
-  - `[StandIns]`: `bEnabled`.
-  - `[Dynamic]`: `bEnabled`, `fDistanceScale`, `fNightStart`, `fNightEnd`, `iMaxActive`, `iMaxOrderedNodes`.
-  - `[Occlusion]`: `bEnabled`, `bCullClones`.
-  - `[Seasons]`: `bEnabled` (queries `po3_SeasonsOfSkyrim.dll`'s public `GetCurrentSeason` API with INI + Calendar fallback).
-  - `[Debug]`: `bProfileStutters`, `fSpikeThresholdMs`.
-- **MO2 Plugin Settings (`Settings → Plugins → lodlite`):**
-  - `executables`, `output_mod`, `runtime_mod`, `terrain_vertex_colors`, `map_lod32` (leave off for FWMF / paper maps), `seasons`, `grass_lod`, and `exclude_worlds`. Unchecking `lodlite - Output` in MO2 disables automatic builds cleanly.
-- **Logs (attach both when reporting issues):**
+- **Runtime (`Data\SKSE\Plugins\lodlite.ini`):** Toggle `[MidRing]`, `[StandIns]`, and `[Dynamic]`, or adjust `fDistanceScale`, `fNightStart`, `fNightEnd`, and `iMaxActive`.
+- **Protected mods (`Data\SKSE\Plugins\lodlite_rules.ini`, Vortex only for now):** keywords of mods whose own LOD files (e.g. Paper Maps terrain) lodlite's output must not overwrite; see `extensions\vortex_lodlite\README.md`.
+- **MidRing performance tuning:** MidRing uses your existing `SkyrimPrefs.ini` `[General] uLargeRefLODGridSize` (e.g. `11`, `9`, `7`, or `5`). Lowering it reduces distant full-model GPU load; setting `[MidRing] bEnabled = 0` falls back to vanilla engine large refs.
+- **MO2 plugin settings:** In MO2 **Settings → Plugins → lodlite**, configure `output_mod`, `runtime_mod`, and `executables`. Unchecking the `lodlite - Output` mod in MO2 turns lodlite builds off cleanly.
+- **Logs:**
   - Build log: `<MO2 Instance>\logs\lodlite.log` (previous run kept in `lodlite.prev.log`)
   - Runtime SKSE log: `Documents\My Games\Skyrim Special Edition\SKSE\lodlite.log`
 
@@ -108,11 +104,10 @@ There are two archives to install:
 
 ## Current Limitations
 
-- **Mod Organizer 2 only** (no Vortex / standalone `Data\` launcher yet).
-- **No Skyrim VR build** at this time.
-- **No legacy static `.bto` Grass LOD** (grass LOD is provided via Community Shaders Grass Optimizations `_LOD0`/`_LOD1` meshes rather than legacy ENB/NGIO `.bto` grass billboards).
-
----
+- **Skyrim AE 1.6.1170 + MO2** are the tested setup; the **Vortex extension** (`extensions\vortex_lodlite`, see its README) is new and untested in a real Vortex session (no VR).
+- **Dynamic LOD animations** (e.g. spinning windmill sails at LOD distance) are still work-in-progress; quest-stage switching and night-glow LOD are active.
+- **Occlusion (`TVDT`)** is not injected yet (parked unless performance testing shows a need).
+- **City LOD sheets without `TexGen Output`:** Far city sheets beyond `MidRing` fall back to `DynDOLOD Resources SE` textures rather than 3D-rendered TexGen sheets.
 
 ## Building From Source
 
