@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO alandtse/CommonLibSSE-NG
     REF "v${VERSION}"
-    SHA512 dbeb930cfbfeef0c5c2122ffff68d5ad7bcfa8bd44ca77e6662b4f131c415f262438cf284920c575f12491dc65ef01861233efc56815327e66523c0e0c0b3eff
+    SHA512 a924d8994b1b62a73796bfbac10a887d9344df1b7ada9c99afce793dfa387d54bd661edb42401269e67eec28e14ecfa1cd942e8304cbbdbd6cb2dfe4afdb4ace
     HEAD_REF ng
 )
 
