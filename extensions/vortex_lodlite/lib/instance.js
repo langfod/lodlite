@@ -44,11 +44,27 @@ function parsePluginsTxt(text) {
   return out;
 }
 
-// lodlite_rules.ini (SKSE\Plugins, next to lodlite.ini): the keywords of mods whose files lodlite's
-// output must not overwrite, one per line below [Protected]. Quotes around a keyword are optional;
-// blank lines and lines starting with ; or # are ignored.
+function parseBool(value, fallback) {
+  const s = value.trim().toLowerCase();
+  return s === '' ? fallback : !['0', 'false', 'no', 'off'].includes(s);
+}
+
+// Worldspace editor IDs separated by , or ;
+function parseList(value) {
+  return value
+    .split(/[,;]/)
+    .map((s) => s.trim().replace(/^(["'])(.*)\1$/, '$2').trim())
+    .filter((s) => s !== '');
+}
+
+// lodlite_rules.ini (SKSE\Plugins, next to lodlite.ini). Quotes around a value are optional; blank
+// lines and lines starting with ; or # are ignored.
+//   [Protected]  the keywords of mods whose files lodlite's output must not overwrite, one per line.
+//   [Options]    key=value: terrain_vertex_colors (bool), map_lod32 (bool), exclude_worlds (list).
+// options holds only the keys the file sets; the rest keep the Vortex settings' or CLI's defaults.
 function parseRules(text) {
   const protectedKeywords = [];
+  const options = {};
   let section = '';
   for (let line of text.split('\n')) {
     line = line.replace(/\r$/, '').replace(/^\uFEFF/, '').trim();
@@ -63,9 +79,23 @@ function parseRules(text) {
       if (keyword !== '') {
         protectedKeywords.push(keyword);
       }
+    } else if (section === 'options') {
+      const eq = line.indexOf('=');
+      if (eq < 0) {
+        continue;
+      }
+      const key = line.slice(0, eq).trim().toLowerCase();
+      const value = line.slice(eq + 1).replace(/^\s*(["'])(.*)\1\s*$/, '$2');
+      if (key === 'terrain_vertex_colors') {
+        options.terrainVertexColors = parseBool(value, true);
+      } else if (key === 'map_lod32') {
+        options.mapLod32 = parseBool(value, false);
+      } else if (key === 'exclude_worlds') {
+        options.excludeWorlds = parseList(value);
+      }
     }
   }
-  return { protectedKeywords };
+  return { protectedKeywords, options };
 }
 
 // A mod matches when a keyword is part of its name, file name, id or staging folder.
@@ -137,6 +167,12 @@ function buildArgs(o) {
   }
   if (o.terrainVertexColors === false) {
     args.push('--terrain-vertex-colors', '0');
+  }
+  if (o.mapLod32) {
+    args.push('--map-lod32', '1');
+  }
+  if (o.excludeWorlds?.length > 0) {
+    args.push('--exclude-worlds', o.excludeWorlds.join(','));
   }
   if (o.force) {
     args.push('--force', '1');

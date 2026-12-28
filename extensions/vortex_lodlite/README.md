@@ -43,6 +43,25 @@ Lodestar Paper Maps
 
 One keyword per line, quotes optional, case ignored; `;` and `#` start a comment. A mod whose name, file name, id or folder contains a keyword gets a "before" rule on the output mod instead of an "after" rule, so all of its files win. The file is read from the deployed `Data\SKSE\Plugins` after each deployment; the first update after editing it applies the new rules. The rule is per mod, not per file. The output still builds its own copy of those tiles, which just are not deployed over the mod's.
 
+## Build options
+
+`SKSE\Plugins\lodlite_rules.ini` also takes an `[Options]` section with `key=value` lines (the SKSE package ships them with their defaults):
+
+```ini
+[Options]
+terrain_vertex_colors=True
+map_lod32=False
+exclude_worlds=DLC2SolstheimWorld, WyrmstoothWorld
+```
+
+| Key | Default | CLI flag |
+| --- | --- | --- |
+| `terrain_vertex_colors` | `True` | `--terrain-vertex-colors 0` when false: no landscape vertex colors (LAND VCLR) baked into terrain LOD textures |
+| `map_lod32` | `False` | `--map-lod32 1` when true: also build Object LOD 32 (`.32.bto`) for 3D world map mods (ACMOS, A Quality World Map); leave off for FWMF / paper maps |
+| `exclude_worlds` | empty | `--exclude-worlds W1,W2`: worldspace editor IDs to skip, separated by `,` or `;` |
+
+Booleans accept `0/false/no/off` as false and anything else as true; an empty value means the default. A key that is not in the file keeps its default, except `terrain_vertex_colors`, which then follows the Settings page. Same read time as the protected keywords: after each deployment.
+
 ## Limits
 
 - File overrides set in Vortex are not seen by the CLI (it resolves conflicts by mod order).

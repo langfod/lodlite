@@ -108,22 +108,23 @@ async function ensureOutputMod(api, profile) {
   return { modId, dir };
 }
 
-// Keywords of the mods whose files the output must not overwrite (see parseRules in instance.js).
-async function readProtectedKeywords(api, gameId) {
+// The protected keywords and build options of lodlite_rules.ini (see parseRules in instance.js).
+async function readRules(api, gameId) {
+  const none = { protectedKeywords: [], options: {} };
   const discovery = api.getState().settings.gameMode.discovered[gameId];
   if (discovery?.path === undefined) {
-    return [];
+    return none;
   }
   const file = path.join(discovery.path, 'Data', 'SKSE', 'Plugins', 'lodlite_rules.ini');
   try {
-    const keywords = inst.parseRules(await fs.readFile(file, 'utf8')).protectedKeywords;
-    log('info', 'lodlite: protected keywords', keywords);
-    return keywords;
+    const rules = inst.parseRules(await fs.readFile(file, 'utf8'));
+    log('info', 'lodlite: rules', rules);
+    return rules;
   } catch (err) {
     if (err.code !== 'ENOENT') {
       log('warn', `lodlite: cannot read ${file}`, err.message);
     }
-    return [];
+    return none;
   }
 }
 
@@ -131,7 +132,7 @@ async function readProtectedKeywords(api, gameId) {
 // rule "after" for each mod that deploys files in the folders it writes. Mods matching a keyword of
 // lodlite_rules.ini get "before" instead, so their files win over the output's.
 async function syncOutputRules(api, profile, modId, files) {
-  const keywords = await readProtectedKeywords(api, profile.gameId);
+  const keywords = (await readRules(api, profile.gameId)).protectedKeywords;
   const mods = api.getState().persistent.mods[profile.gameId] ?? {};
   const wanted = new Map();
   for (const file of files) {
@@ -254,6 +255,7 @@ async function buildLod(api, profile, { force, files, setTitle }) {
   const installPath = selectors.installPathForGame(api.getState(), gameId);
   await writeInstance(layout, api.getState(), profile, plugins, sorted.map((m) => m.installationPath));
 
+  const { options } = await readRules(api, gameId);
   const args = inst.buildArgs({
     ...layout,
     profileName: profile.name,
@@ -263,7 +265,10 @@ async function buildLod(api, profile, { force, files, setTitle }) {
     dataDir: path.join(discovery.path, 'Data'),
     cacheDir: path.join(workDir(), 'cache', 'trees'),
     skyrimIni: hasIni ? skyrimIni : undefined,
-    terrainVertexColors: setting(state, 'terrainVertexColors', true),
+    // lodlite_rules.ini [Options] wins over the Settings page
+    terrainVertexColors: options.terrainVertexColors ?? setting(state, 'terrainVertexColors', true),
+    mapLod32: options.mapLod32 ?? false,
+    excludeWorlds: options.excludeWorlds ?? [],
     force,
   });
 
