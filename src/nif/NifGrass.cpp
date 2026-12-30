@@ -285,7 +285,7 @@ std::vector<uint8_t> writeGrassLodModel(const GrassMesh& mesh)
 	shader->uvScale = Vector2(mesh.material.uvScale[0], mesh.material.uvScale[1]);
 	shader->emissiveColor = Vector3(mesh.material.emissive[0], mesh.material.emissive[1], mesh.material.emissive[2]);
 	shader->emissiveMultiple = mesh.material.emissiveMult;
-	shader->textureClampMode = mesh.clampMode;
+	shader->textureClampMode = static_cast<TexClampMode>(mesh.clampMode);
 	shader->alpha = mesh.material.alpha;
 	shader->glossiness = mesh.material.glossiness;
 	shader->specularColor = Vector3(mesh.material.specular[0], mesh.material.specular[1], mesh.material.specular[2]);
